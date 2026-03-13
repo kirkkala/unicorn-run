@@ -37,11 +37,11 @@ function UnicornRun() {
     <div className="unicorn-run">
       <header className="game-header">
         <h1>🦄 Unicorn Run</h1>
-        <ScoreDisplay score={score} highScore={highScore} />
       </header>
 
       <main className="game-main">
         <div className="game-wrapper">
+          <ScoreDisplay score={score} highScore={highScore} className="score-overlay" />
           <GameCanvas
             key={restartKey}
             gameOver={gameOver}

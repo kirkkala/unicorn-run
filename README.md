@@ -1,6 +1,6 @@
 # 🦄 Unicorn Run
 
-A browser game similar to Google's offline dinosaur game. Built with React and Vite showing my daughtre how to vibe code with AI. She came up with the idea, I helped with setup + how to prompt.
+A browser game similar to Google's offline dinosaur game. Built with React and Vite showing my daughter how to vibe code with AI. She came up with the idea, I helped with setup + how to prompt.
 
 ## Quick Start
 
@@ -10,24 +10,6 @@ npm run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173) in your browser.
-
-## Project Structure
-
-```
-src/
-├── game/
-│   ├── components/       # Game UI components
-│   │   ├── GameCanvas.jsx    # Main canvas (drawing area)
-│   │   ├── GameOver.jsx      # Game over screen
-│   │   └── ScoreDisplay.jsx  # Score display
-│   ├── hooks/
-│   │   └── useGameLoop.js    # Game loop (requestAnimationFrame)
-│   ├── constants.js         # Game settings (gravity, speed, etc.)
-│   ├── UnicornRun.jsx       # Main game component
-│   └── index.js
-├── App.jsx
-└── main.jsx
-```
 
 ## Suggested Libraries (Optional)
 

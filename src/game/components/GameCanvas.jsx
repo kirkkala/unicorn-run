@@ -231,14 +231,16 @@ function GameCanvas({ gameOver, onGameOver, onScoreUpdate }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [doJump]);
 
-  // Click or touch = jump (pointerdown works for both, no double-fire)
-  const handleJumpInput = useCallback(
-    (e) => {
+  // Tap or click anywhere = jump (not just on the canvas)
+  useEffect(() => {
+    const handlePointerDown = (e) => {
+      if (gameOver) return; // Let "Try Again" button work
       e.preventDefault();
       doJump();
-    },
-    [doJump]
-  );
+    };
+    window.addEventListener('pointerdown', handlePointerDown);
+    return () => window.removeEventListener('pointerdown', handlePointerDown);
+  }, [doJump, gameOver]);
 
   return (
     <div className="game-container">
@@ -249,7 +251,6 @@ function GameCanvas({ gameOver, onGameOver, onScoreUpdate }) {
         className="game-canvas"
         tabIndex={0}
         aria-label="Unicorn Run game - Tap or press Space to jump"
-        onPointerDown={handleJumpInput}
       />
     </div>
   );

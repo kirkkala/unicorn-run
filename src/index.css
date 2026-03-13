@@ -52,6 +52,7 @@
 
 body {
   margin: 0;
+  overflow-x: hidden;
 }
 
 #root {
@@ -64,6 +65,24 @@ body {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+}
+
+@media (orientation: portrait) {
+  #root {
+    width: 100%;
+    border-inline: none;
+  }
+}
+
+@media (orientation: landscape) {
+  #root {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border-inline: none;
+    min-height: 100svh;
+    height: 100svh;
+  }
 }
 
 h1,

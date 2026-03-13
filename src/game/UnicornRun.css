@@ -6,6 +6,51 @@
   padding: 1rem;
 }
 
+@media (orientation: portrait) {
+  .unicorn-run {
+    padding: 1rem 0;
+  }
+}
+
+@media (orientation: landscape) {
+  .unicorn-run {
+    padding: 0;
+    min-height: 100svh;
+    height: 100svh;
+    justify-content: center;
+  }
+
+  .game-header {
+    margin-bottom: 0.5rem;
+    padding: 0 0.5rem;
+  }
+
+  .game-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .game-main {
+    flex: 1;
+    min-height: 0;
+    gap: 0.5rem;
+    overflow: hidden;
+  }
+
+  .game-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    min-width: 100%;
+    min-height: 0;
+  }
+
+  .controls-hint {
+    font-size: 0.8rem;
+    padding: 0 0.5rem;
+  }
+}
+
 .game-header {
   text-align: center;
   margin-bottom: 1rem;
@@ -26,6 +71,17 @@
 
 .game-wrapper {
   position: relative;
+  max-width: 100%;
+  width: 100%;
+}
+
+.score-overlay {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 10;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 4px rgba(255, 255, 255, 0.8);
 }
 
 .controls-hint {
@@ -47,6 +103,20 @@
   gap: 2rem;
   justify-content: center;
   font-size: 1.1rem;
+}
+
+.score-overlay {
+  gap: 1rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 480px) {
+  .score-overlay {
+    font-size: 0.9rem;
+    gap: 0.75rem;
+    top: 0.25rem;
+    right: 0.25rem;
+  }
 }
 
 .score-display .high-score {
