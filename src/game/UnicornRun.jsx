@@ -52,7 +52,7 @@ function UnicornRun() {
             <GameOver score={score} onRestart={handleRestart} />
           )}
         </div>
-        <p className="controls-hint">Press <kbd>Space</kbd> to jump over the rainbows!</p>
+        <p className="controls-hint">Tap, click, or press <kbd>Space</kbd> to jump!</p>
         <div className="game-footer">
           <p>Made with ❤️ by Pihla and 🤖</p>
         </div>

@@ -212,21 +212,33 @@ function GameCanvas({ gameOver, onGameOver, onScoreUpdate }) {
 
   useGameLoop(gameLoop, !gameOver);
 
-  // Listen for Space key - when pressed, make the unicorn jump!
+  const doJump = useCallback(() => {
+    const groundLevel = GROUND_Y - UNICORN_HEIGHT;
+    if (unicornY.current >= groundLevel - 2) {
+      unicornVelocity.current = JUMP_FORCE;
+    }
+  }, []);
+
+  // Space key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.code === 'Space') {
         e.preventDefault();
-        // Only jump when standing on the ground
-        const groundLevel = GROUND_Y - UNICORN_HEIGHT;
-        if (unicornY.current >= groundLevel - 2) {
-          unicornVelocity.current = JUMP_FORCE;
-        }
+        doJump();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [doJump]);
+
+  // Click or touch = jump (pointerdown works for both, no double-fire)
+  const handleJumpInput = useCallback(
+    (e) => {
+      e.preventDefault();
+      doJump();
+    },
+    [doJump]
+  );
 
   return (
     <div className="game-container">
@@ -236,7 +248,8 @@ function GameCanvas({ gameOver, onGameOver, onScoreUpdate }) {
         height={GAME_HEIGHT}
         className="game-canvas"
         tabIndex={0}
-        aria-label="Unicorn Run game - Press Space to jump"
+        aria-label="Unicorn Run game - Tap or press Space to jump"
+        onPointerDown={handleJumpInput}
       />
     </div>
   );
