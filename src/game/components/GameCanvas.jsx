@@ -1,5 +1,15 @@
 import { useRef, useEffect, useCallback } from 'react';
-import { GAME_WIDTH, GAME_HEIGHT, GROUND_Y, GRAVITY, JUMP_FORCE, RUN_SPEED } from '../constants';
+import {
+  GAME_WIDTH,
+  GAME_HEIGHT,
+  GROUND_Y,
+  GRAVITY,
+  JUMP_FORCE,
+  RUN_SPEED,
+  RAINBOW_SPAWN_INTERVAL,
+  RAINBOW_WIDTH,
+  RAINBOW_HEIGHT,
+} from '../constants';
 import { useGameLoop } from '../hooks/useGameLoop';
 import './GameCanvas.css';
 
@@ -8,11 +18,14 @@ const UNICORN_X = 80;
 const UNICORN_WIDTH = 50;
 const UNICORN_HEIGHT = 50;
 
+// Rainbow colors for the obstacles
+const RAINBOW_COLORS = ['#FF0000', '#FF7F00', '#FFFF00', '#00FF00', '#0000FF', '#4B0082', '#8F00FF'];
+
 /**
  * Main game canvas - where the magic happens!
- * Press Space to make the unicorn jump!
+ * Press Space to jump over the rainbows!
  */
-function GameCanvas() {
+function GameCanvas({ gameOver, onGameOver, onScoreUpdate }) {
   const canvasRef = useRef(null);
 
   // Where the unicorn is (Y = 0 is top of screen)
@@ -21,9 +34,15 @@ function GameCanvas() {
   const unicornVelocity = useRef(0);
   // How far the world has scrolled - makes it look like the unicorn is running forward!
   const scrollOffset = useRef(0);
+  // Rainbow obstacles: each has { worldX } - they scroll with the world
+  const rainbows = useRef([]);
+  const nextRainbowAt = useRef(400); // First rainbow appears after a bit
+  const frameCount = useRef(0);
 
   // This runs 60 times per second - it updates the unicorn and draws everything
   const gameLoop = useCallback(() => {
+    if (gameOver) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -44,6 +63,47 @@ function GameCanvas() {
     // 3. UPDATE: Scroll the world (unicorn runs forward!)
     scrollOffset.current += RUN_SPEED;
 
+    // 3a. SCORE: Update based on distance run (throttled to every 10 frames)
+    frameCount.current += 1;
+    if (frameCount.current % 10 === 0) {
+      onScoreUpdate?.(Math.floor(scrollOffset.current / 10));
+    }
+
+    // 3b. SPAWN: New rainbows
+    if (scrollOffset.current >= nextRainbowAt.current) {
+      rainbows.current.push({ worldX: scrollOffset.current + GAME_WIDTH });
+      nextRainbowAt.current = scrollOffset.current + RAINBOW_SPAWN_INTERVAL * 0.5 + Math.random() * 200;
+    }
+
+    // 3c. REMOVE: Rainbows that scrolled off the left
+    rainbows.current = rainbows.current.filter((r) => scrollOffset.current <= r.worldX + RAINBOW_WIDTH);
+
+    // 3d. COLLISION: Check if unicorn hits a rainbow
+    const unicornLeft = UNICORN_X;
+    const unicornRight = UNICORN_X + UNICORN_WIDTH;
+    const unicornTop = unicornY.current;
+    const unicornBottom = unicornY.current + UNICORN_HEIGHT;
+
+    for (const rainbow of rainbows.current) {
+      const rainbowScreenX = rainbow.worldX - scrollOffset.current;
+      const rainbowLeft = rainbowScreenX;
+      const rainbowRight = rainbowScreenX + RAINBOW_WIDTH;
+      const rainbowTop = GROUND_Y - RAINBOW_HEIGHT;
+      const rainbowBottom = GROUND_Y;
+
+      // Rectangle overlap (AABB collision)
+      if (
+        unicornLeft < rainbowRight &&
+        unicornRight > rainbowLeft &&
+        unicornTop < rainbowBottom &&
+        unicornBottom > rainbowTop
+      ) {
+        const score = Math.floor(scrollOffset.current / 10);
+        onGameOver?.(score);
+        return;
+      }
+    }
+
     // 4. DRAW: Sky
     ctx.fillStyle = '#87CEEB';
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
@@ -52,6 +112,27 @@ function GameCanvas() {
     const groundHeight = GAME_HEIGHT - GROUND_Y;
     ctx.fillStyle = '#8B4513';
     ctx.fillRect(0, GROUND_Y, GAME_WIDTH, groundHeight);
+
+    // 5a. DRAW: Rainbow obstacles (just the arches - curved lines, no fill!)
+    for (const rainbow of rainbows.current) {
+      const x = rainbow.worldX - scrollOffset.current;
+      const centerX = x + RAINBOW_WIDTH / 2;
+      const centerY = GROUND_Y; // Arc endpoints sit on the ground
+      const outerRadius = 28;
+      const stripeWidth = 3;
+
+      for (let i = 0; i < RAINBOW_COLORS.length; i++) {
+        const radius = outerRadius - i * stripeWidth;
+        if (radius < 2) break;
+
+        ctx.strokeStyle = RAINBOW_COLORS[i];
+        ctx.lineWidth = stripeWidth;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, Math.PI, 0); // Arc from left to right
+        ctx.stroke();
+      }
+    }
 
     // 5b. DRAW: Scrolling clouds (shows the unicorn is running!)
     const cloudSpacing = 250;
@@ -84,9 +165,9 @@ function GameCanvas() {
     ctx.lineTo(UNICORN_X + UNICORN_WIDTH / 2 + 8, unicornY.current + 15);
     ctx.closePath();
     ctx.fill();
-  }, []);
+  }, [gameOver, onGameOver, onScoreUpdate]);
 
-  useGameLoop(gameLoop, true);
+  useGameLoop(gameLoop, !gameOver);
 
   // Listen for Space key - when pressed, make the unicorn jump!
   useEffect(() => {
