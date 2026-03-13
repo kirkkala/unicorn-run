@@ -1,1 +1,10 @@
 /* App-level styles - keep minimal */
+.game-footer {
+    border-top: 1px solid var(--border, #e5e4e7);
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    font-size: 0.9rem;
+    color: var(--text, #6b6375);
+    margin-top: 1rem;
+    text-align: center;
+}

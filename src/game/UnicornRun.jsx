@@ -53,6 +53,9 @@ function UnicornRun() {
           )}
         </div>
         <p className="controls-hint">Press <kbd>Space</kbd> to jump over the rainbows!</p>
+        <div className="game-footer">
+          <p>Made with ❤️ by Pihla and 🤖</p>
+        </div>
       </main>
     </div>
   );
