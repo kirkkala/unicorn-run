@@ -1,6 +1,6 @@
 # 🦄 Unicorn Run
 
-A browser game similar to Google's offline dinosaur game. Built with React and Vite for learning game development.
+A browser game similar to Google's offline dinosaur game. Built with React and Vite showing my daughtre how to vibe code with AI. She came up with the idea, I helped with setup + how to prompt.
 
 ## Quick Start
 
