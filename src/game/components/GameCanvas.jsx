@@ -18,7 +18,7 @@ const UNICORN_X = 80;
 const UNICORN_WIDTH = 50;
 const UNICORN_HEIGHT = 50;
 
-// Rainbow colors for the obstacles
+// Rainbow colors for the obstacles and tail
 const RAINBOW_COLORS = ['#FF0000', '#FF7F00', '#FFFF00', '#00FF00', '#0000FF', '#4B0082', '#8F00FF'];
 
 /**
@@ -153,18 +153,61 @@ function GameCanvas({ gameOver, onGameOver, onScoreUpdate }) {
       ctx.fill();
     }
 
-    // 6. DRAW: Unicorn (pink rectangle for now - you can make it fancier later!)
-    ctx.fillStyle = '#FFB6C1';
-    ctx.fillRect(UNICORN_X, unicornY.current, UNICORN_WIDTH, UNICORN_HEIGHT);
+    // 6. DRAW: Unicorn
+    const uy = unicornY.current;
 
-    // Little horn on top
+    // Cute rainbow tail - same colors as ground rainbows, bigger and smooth
+    const tailSwing = Math.sin(scrollOffset.current * 0.1) * 8;
+    const tailBaseX = UNICORN_X;
+    const tailBaseY = uy + 26;
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 5;
+
+    const strandCount = 6;
+    for (let i = 0; i < strandCount; i++) {
+      const spread = (i - strandCount / 2) * 5;
+      const length = 32 + i * 3;
+      const endX = tailBaseX - length + spread;
+      const endY = tailBaseY + length * 0.35;
+      // Control point midway for smooth, flowing curves
+      const cpx = (tailBaseX + endX) / 2 + tailSwing;
+      const cpy = (tailBaseY + endY) / 2 - 8;
+
+      ctx.strokeStyle = RAINBOW_COLORS[i % RAINBOW_COLORS.length];
+      ctx.beginPath();
+      ctx.moveTo(tailBaseX, tailBaseY);
+      ctx.quadraticCurveTo(cpx, cpy, endX, endY);
+      ctx.stroke();
+    }
+
+    // Unicorn body
+    ctx.fillStyle = '#FFB6C1';
+    ctx.fillRect(UNICORN_X, uy, UNICORN_WIDTH, UNICORN_HEIGHT);
+
+    // Horn on top of head (pointing up)
     ctx.fillStyle = '#FFD700';
     ctx.beginPath();
-    ctx.moveTo(UNICORN_X + UNICORN_WIDTH / 2, unicornY.current);
-    ctx.lineTo(UNICORN_X + UNICORN_WIDTH / 2 - 8, unicornY.current + 15);
-    ctx.lineTo(UNICORN_X + UNICORN_WIDTH / 2 + 8, unicornY.current + 15);
+    ctx.moveTo(UNICORN_X + UNICORN_WIDTH / 2, uy - 12);
+    ctx.lineTo(UNICORN_X + UNICORN_WIDTH / 2 - 5, uy + 8);
+    ctx.lineTo(UNICORN_X + UNICORN_WIDTH / 2 + 5, uy + 8);
     ctx.closePath();
     ctx.fill();
+
+    // Cute face: eyes and smile
+    ctx.fillStyle = '#333';
+    ctx.beginPath();
+    ctx.arc(UNICORN_X + 18, uy + 18, 4, 0, Math.PI * 2);
+    ctx.arc(UNICORN_X + 32, uy + 18, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(UNICORN_X + 25, uy + 28, 8, 0.2 * Math.PI, 0.8 * Math.PI);
+    ctx.stroke();
   }, [gameOver, onGameOver, onScoreUpdate]);
 
   useGameLoop(gameLoop, !gameOver);
